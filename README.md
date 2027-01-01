@@ -7,10 +7,11 @@ Created by **AI and Avik**.
 ## Features
 
 - **CAIE 9618 pseudocode editor** — syntax highlighting built specifically for the syllabus, with bundled CodeMirror and Hack font for reliable offline use.
-- **Smart typing** — keyword auto-capitalization, keyword/type/built-in autocomplete popup, auto-indent, and a one-click **Format** action.
+- **Smart typing** — keyword auto-capitalization, autocomplete for keywords, types, built-ins **and the variable names already used in your file**, auto-indent, and a one-click **Format** action.
 - **Instant execution** — run pseudocode and see output in the **Console**, execution steps in the **Trace** table, the parsed syntax tree in the **AST** viewer, and positioned diagnostics in **Errors**.
 - **Execution modes** — run manually with **Run**, automatically as you type (**Live**), when the editor loses focus (**On Blur**), or from the Run button (**Run on Click**).
 - **Interactive console input** — programs that read input prompt you inline at the bottom of the console.
+- **Folder browser** — **Open** lets you pick a folder, browse its subfolders right inside the app, and open any `.pseudo` file with a click (other file types are ignored), or use **Open File…** to pick a single `.pseudo` file directly. The last folder is remembered where the browser supports it; you can still paste pseudocode or drag a file onto the page instead.
 - **Multiple files & templates** — open and save `.pseudo` programs, keep several tabs open, and start from built-in examples (Hello World, Loops, Arrays, Procedures & Functions, Records, OOP, Enums & Pointers, File Handling, CASE, Input/Output, Blank).
 - **Code snippets** — a library of reusable pseudocode patterns you can insert at the cursor.
 - **Built-in reference panel** — browse CAIE keywords, data types, and built-in functions without leaving the editor.

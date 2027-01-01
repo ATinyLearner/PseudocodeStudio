@@ -428,6 +428,7 @@ aside.sidebar {
 .cm-caie-hint .kind-keyword { color: var(--keyword); }
 .cm-caie-hint .kind-type { color: var(--type); }
 .cm-caie-hint .kind-builtin { color: var(--builtin); }
+.cm-caie-hint .kind-variable { color: var(--identifier); }
 .cm-caie-hint .cm-hint-footer {
   border-top: 1px solid var(--border);
   padding: 4px 8px;
@@ -491,6 +492,28 @@ aside.sidebar {
 .modal textarea { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
 .modal input:focus, .modal select:focus, .modal textarea:focus { outline: none; border-color: var(--accent); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.modal.open-modal { max-width: 580px; }
+.file-browser { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); overflow: hidden; margin-bottom: 0.75rem; }
+.file-browser-toolbar { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.6rem; background: var(--bg-elevated); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.file-browser-toolbar .btn { padding: 0.32rem 0.6rem; font-size: 0.74rem; }
+.file-browser-toolbar .btn svg { width: 14px; height: 14px; }
+.file-browser-path { display: flex; align-items: center; gap: 0.15rem; flex: 1; min-width: 90px; overflow: hidden; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--fg-muted); white-space: nowrap; }
+.file-browser-path .browser-crumb { background: transparent; border: none; color: var(--fg-muted); font: inherit; padding: 0.18rem 0.28rem; border-radius: 4px; cursor: pointer; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-browser-path .browser-crumb:hover:not(:disabled) { background: var(--bg-hover); color: var(--fg); }
+.file-browser-path .browser-crumb:disabled { cursor: default; color: var(--fg); font-weight: 600; }
+.file-browser-path .browser-sep { color: var(--fg-muted); opacity: 0.7; }
+.file-browser-list { max-height: 230px; min-height: 96px; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 2px; }
+.browser-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.42rem 0.5rem; border: none; border-radius: 4px; background: transparent; color: var(--fg); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; text-align: left; cursor: pointer; }
+.browser-item:hover { background: var(--bg-hover); }
+.browser-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+.browser-item.folder svg { color: var(--accent); }
+.browser-item.file svg { color: var(--fg-muted); }
+.browser-item .browser-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-browser-empty { padding: 1.1rem 0.75rem; color: var(--fg-muted); font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 0.76rem; text-align: center; line-height: 1.5; }
+.file-browser-note { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 0.7rem; color: var(--fg-muted); margin-bottom: 0.65rem; }
+.link-btn { background: transparent; border: none; padding: 0; color: var(--accent); font-family: inherit; font-size: 0.76rem; font-weight: 500; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.file-input-hidden { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Toast */
 .toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 1100; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -717,15 +740,33 @@ aside.sidebar {
 
 <!-- Open Program Modal -->
 <div class="modal-overlay" id="openModalOverlay" onclick="if(event.target===this) closeOpenModal()">
-  <div class="modal" onclick="event.stopPropagation()">
+  <div class="modal open-modal" onclick="event.stopPropagation()">
     <h2>Open Program</h2>
-    <div class="form-group">
+    <div class="file-browser">
+      <div class="file-browser-toolbar">
+        <button class="btn" type="button" id="chooseFolderBtn" onclick="chooseFolder()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          Choose Folder…
+        </button>
+        <button class="btn" type="button" id="openSingleFileBtn" onclick="document.getElementById('singleFileInput').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          Open File…
+        </button>
+        <div class="file-browser-path" id="browserPath" aria-label="Current folder">No folder selected</div>
+      </div>
+      <div class="file-browser-list" id="browserList" role="list"></div>
+    </div>
+    <div class="file-browser-note">Only <code>.pseudo</code> files can be opened from the folder browser.</div>
+    <input type="file" id="folderInput" class="file-input-hidden" webkitdirectory directory multiple onchange="handleFolderInput(this.files); this.value='';">
+    <input type="file" id="singleFileInput" class="file-input-hidden" accept=".pseudo" onchange="handleSingleFileInput(this.files); this.value='';">
+    <button class="link-btn" type="button" id="pasteToggleBtn" onclick="togglePasteSection()">Paste pseudocode instead</button>
+    <div class="form-group" id="pasteSection" style="display:none; margin-top:0.75rem;">
       <label>Paste pseudocode (you can also drag a .pseudo or .txt file onto the page)</label>
-      <textarea id="openTextarea" rows="10" placeholder="Paste your pseudocode here..."></textarea>
+      <textarea id="openTextarea" rows="6" placeholder="Paste your pseudocode here..."></textarea>
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeOpenModal()">Cancel</button>
-      <button class="btn primary" type="button" onclick="loadFromTextarea()">Load</button>
+      <button class="btn primary" type="button" id="loadPasteBtn" style="display:none;" onclick="loadFromTextarea()">Load</button>
     </div>
   </div>
 </div>
@@ -3086,12 +3127,38 @@ function normalizeKeywordsInDocument() {
   });
 }
 
+const VARIABLE_HINT_LIMIT = 60;
+
+function getDocumentVariableItems() {
+  if (!cm) return [];
+  const seen = new Map();
+  const lineCount = cm.lineCount();
+  for (let lineNo = 0; lineNo < lineCount; lineNo++) {
+    const tokens = cm.getLineTokens(lineNo);
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (t.type !== 'variable') continue;
+      const word = t.string;
+      if (!word || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(word)) continue;
+      if (KEYWORD_CAPS.has(word.toUpperCase())) continue;
+      const key = word.toLowerCase();
+      if (!seen.has(key)) seen.set(key, word);
+    }
+  }
+  return Array.from(seen.values())
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+    .slice(0, VARIABLE_HINT_LIMIT)
+    .map(label => ({ label, kind: 'variable' }));
+}
+
 function getHintItems(prefix) {
-  const up = (prefix || '').toUpperCase();
-  if (!up) return COMPLETION_ITEMS.slice();
-  const matches = COMPLETION_ITEMS.filter(item => item.label.indexOf(up) === 0);
-  matches.sort((a, b) => a.label.localeCompare(b.label));
-  return matches;
+  const raw = prefix || '';
+  const up = raw.toUpperCase();
+  const variables = getDocumentVariableItems();
+  if (!up) return variables.concat(COMPLETION_ITEMS);
+  const varMatches = variables.filter(item => item.label.toUpperCase().indexOf(up) === 0);
+  const keywordMatches = COMPLETION_ITEMS.filter(item => item.label.indexOf(up) === 0);
+  return varMatches.concat(keywordMatches);
 }
 
 function ensureHintEl() {
@@ -3196,7 +3263,7 @@ function updateHint(manual) {
     hideHint();
     return;
   }
-  if (!manual && items.length === 1 && items[0].label === info.prefix.toUpperCase()) {
+  if (!manual && items.length === 1 && items[0].label.toUpperCase() === info.prefix.toUpperCase()) {
     hideHint();
     return;
   }
@@ -3480,31 +3547,405 @@ function newFile() {
   updateEditor();
 }
 
+let browserMode = 'none'; // 'none' | 'fsa' | 'virtual'
+let fsaRootHandle = null;
+let fsaStack = []; // [{ name, handle }]
+let virtualRoot = null;
+let virtualCurrent = null; // { name, dirs: Map, files: [], parent }
+let browserRenderSeq = 0;
+
+const FS_DB_NAME = 'pseudocode-studio-fs';
+const FS_STORE_NAME = 'handles';
+const FOLDER_INPUT_ID = 'folderInput';
+
 function openFile() {
   document.getElementById('openModalOverlay').classList.add('open');
-  document.getElementById('openTextarea').focus();
+  initOpenBrowser();
 }
 
+let browserPickerBusy = false;
+
 function closeOpenModal() {
-  document.getElementById('openModalOverlay').classList.remove('open');
-  document.getElementById('openTextarea').value = '';
+  const overlay = document.getElementById('openModalOverlay');
+  if (overlay) overlay.classList.remove('open');
+  const ta = document.getElementById('openTextarea');
+  if (ta) ta.value = '';
+  togglePasteSection(false);
+}
+
+function togglePasteSection(force) {
+  const section = document.getElementById('pasteSection');
+  const btn = document.getElementById('loadPasteBtn');
+  const toggle = document.getElementById('pasteToggleBtn');
+  if (!section || !btn) return;
+  const show = typeof force === 'boolean' ? force : section.style.display === 'none';
+  section.style.display = show ? '' : 'none';
+  btn.style.display = show ? '' : 'none';
+  if (toggle) toggle.textContent = show ? 'Hide paste box' : 'Paste pseudocode instead';
+  if (show) {
+    const ta = document.getElementById('openTextarea');
+    if (ta) ta.focus();
+  }
 }
 
 function loadFromTextarea() {
   const content = document.getElementById('openTextarea').value;
   closeOpenModal();
   addNewTab('Pasted.pseudo', content);
+  showToast('Loaded pasted pseudocode', 'success');
 }
 
-function addNewTab(name, content) {
+function addNewTab(name, content, path = null) {
   const current = getActiveTab();
   if (current) current.content = cm.getValue();
-  const tab = { id: nextTabId++, name, content, dirty: false, path: null };
+  const tab = { id: nextTabId++, name, content, dirty: false, path };
   tabs.push(tab);
   activeTabId = tab.id;
   renderTabs();
   renderFileTree();
   updateEditor();
+}
+
+// ----- Folder browser: IndexedDB handle persistence (File System Access API) -----
+
+function openFsDb() {
+  return new Promise((resolve, reject) => {
+    try {
+      if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+      const req = indexedDB.open(FS_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(FS_STORE_NAME)) db.createObjectStore(FS_STORE_NAME);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (e) { reject(e); }
+  });
+}
+
+async function rememberDirHandle(handle) {
+  try {
+    const db = await openFsDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(FS_STORE_NAME, 'readwrite');
+      tx.objectStore(FS_STORE_NAME).put(handle, 'lastDir');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch (e) { /* handle cannot be stored (e.g. file:// restrictions) */ }
+}
+
+async function restoreDirHandle() {
+  try {
+    const db = await openFsDb();
+    const handle = await new Promise((resolve, reject) => {
+      const tx = db.transaction(FS_STORE_NAME, 'readonly');
+      const rq = tx.objectStore(FS_STORE_NAME).get('lastDir');
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+    db.close();
+    return handle || null;
+  } catch (e) { return null; }
+}
+
+async function ensureDirPermission(handle) {
+  if (!handle || typeof handle.queryPermission !== 'function') return false;
+  const opts = { mode: 'read' };
+  try {
+    if ((await handle.queryPermission(opts)) === 'granted') return true;
+    if (typeof handle.requestPermission === 'function' && (await handle.requestPermission(opts)) === 'granted') return true;
+  } catch (e) { /* ignore */ }
+  return false;
+}
+
+async function initOpenBrowser() {
+  if (browserMode === 'fsa' && fsaStack.length) { renderBrowser(); return; }
+  if (browserMode === 'virtual' && virtualCurrent) { renderBrowser(); return; }
+  if (browserPickerBusy) return;
+  if (typeof window.showDirectoryPicker === 'function') {
+    browserPickerBusy = true;
+    renderBrowser();
+    try {
+      const last = await restoreDirHandle();
+      if (last && await ensureDirPermission(last)) {
+        fsaRootHandle = last;
+        fsaStack = [{ name: last.name || 'Folder', handle: last }];
+        browserMode = 'fsa';
+        browserPickerBusy = false;
+        renderBrowser();
+        return;
+      }
+      browserPickerBusy = false;
+      chooseFolder();
+      return;
+    } catch (e) {
+      browserPickerBusy = false;
+    }
+    renderBrowser();
+    return;
+  }
+  renderBrowser();
+  const input = document.getElementById(FOLDER_INPUT_ID);
+  if (input) input.click();
+}
+
+async function chooseFolder() {
+  if (typeof window.showDirectoryPicker === 'function') {
+    try {
+      const handle = await window.showDirectoryPicker({ id: 'pseudocode-studio' });
+      browserPickerBusy = false;
+      fsaRootHandle = handle;
+      fsaStack = [{ name: handle.name || 'Folder', handle }];
+      browserMode = 'fsa';
+      virtualRoot = null;
+      virtualCurrent = null;
+      rememberDirHandle(handle);
+      renderBrowser();
+      return;
+    } catch (e) {
+      browserPickerBusy = false;
+      if (e && e.name === 'AbortError') return;
+      // Fall through to the <input webkitdirectory> picker
+    }
+  }
+  browserPickerBusy = false;
+  const input = document.getElementById(FOLDER_INPUT_ID);
+  if (input) input.click();
+}
+
+function handleFolderInput(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const rootNode = { name: '', dirs: new Map(), files: [], parent: null };
+  let rootName = '';
+  for (const file of files) {
+    const rel = file.webkitRelativePath || file.name;
+    const parts = rel.split('/').filter(Boolean);
+    if (!parts.length) continue;
+    if (!rootName) rootName = parts.length > 1 ? parts[0] : 'Folder';
+    if (parts.length === 1) {
+      if (/\.pseudo$/i.test(parts[0])) rootNode.files.push({ name: parts[0], file, path: parts[0] });
+      continue;
+    }
+    let node = rootNode;
+    for (let i = 1; i < parts.length - 1; i++) {
+      const dirName = parts[i];
+      if (!node.dirs.has(dirName)) {
+        node.dirs.set(dirName, { name: dirName, dirs: new Map(), files: [], parent: node });
+      }
+      node = node.dirs.get(dirName);
+    }
+    const fileName = parts[parts.length - 1];
+    if (/\.pseudo$/i.test(fileName)) {
+      node.files.push({ name: fileName, file, path: parts.join('/') });
+    }
+  }
+  rootNode.name = rootName || 'Folder';
+  virtualRoot = rootNode;
+  virtualCurrent = rootNode;
+  browserMode = 'virtual';
+  fsaRootHandle = null;
+  fsaStack = [];
+  renderBrowser();
+}
+
+function renderBrowser() {
+  const listEl = document.getElementById('browserList');
+  const pathEl = document.getElementById('browserPath');
+  if (!listEl || !pathEl) return;
+  if (browserMode === 'fsa' && fsaStack.length) { renderFsaBrowser(); return; }
+  if (browserMode === 'virtual' && virtualCurrent) { renderVirtualBrowser(); return; }
+  browserRenderSeq++;
+  pathEl.textContent = 'No folder selected';
+  listEl.innerHTML = '';
+  const empty = document.createElement('div');
+  empty.className = 'file-browser-empty';
+  empty.textContent = 'No folder selected. Click Choose Folder… to browse for .pseudo files, or Open File… to open a single .pseudo file.';
+  listEl.appendChild(empty);
+}
+
+function renderBrowserBreadcrumb(segments) {
+  const pathEl = document.getElementById('browserPath');
+  if (!pathEl) return;
+  pathEl.innerHTML = '';
+  segments.forEach((seg, idx) => {
+    if (idx) {
+      const sep = document.createElement('span');
+      sep.className = 'browser-sep';
+      sep.textContent = '›';
+      sep.setAttribute('aria-hidden', 'true');
+      pathEl.appendChild(sep);
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'browser-crumb';
+    btn.textContent = seg.label;
+    btn.title = seg.label;
+    if (seg.onclick) btn.addEventListener('click', seg.onclick);
+    else btn.disabled = true;
+    pathEl.appendChild(btn);
+  });
+}
+
+function renderBrowserItems(items) {
+  const listEl = document.getElementById('browserList');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'file-browser-empty';
+    empty.textContent = 'No .pseudo files in this folder.';
+    listEl.appendChild(empty);
+    return;
+  }
+  const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+  const fileIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+  items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'browser-item ' + (item.kind === 'folder' ? 'folder' : 'file');
+    btn.setAttribute('role', 'listitem');
+    btn.title = item.title || item.name;
+    btn.innerHTML = item.kind === 'folder' ? folderIcon : fileIcon;
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'browser-name';
+    nameSpan.textContent = item.name;
+    btn.appendChild(nameSpan);
+    btn.addEventListener('click', item.onOpen);
+    listEl.appendChild(btn);
+  });
+}
+
+function sortBrowserNames(a, b) {
+  return a.localeCompare(b, undefined, { sensitivity: 'base' });
+}
+
+async function renderFsaBrowser() {
+  const seq = ++browserRenderSeq;
+  const listEl = document.getElementById('browserList');
+  if (!listEl) return;
+  const stack = fsaStack.slice();
+  renderBrowserBreadcrumb(stack.map((item, idx) => ({
+    label: item.name,
+    onclick: idx < stack.length - 1 ? () => { fsaStack.length = idx + 1; renderBrowser(); } : null
+  })));
+  listEl.innerHTML = '';
+  const loading = document.createElement('div');
+  loading.className = 'file-browser-empty';
+  loading.textContent = 'Loading…';
+  listEl.appendChild(loading);
+  const cur = fsaStack[fsaStack.length - 1];
+  if (!cur) { renderBrowser(); return; }
+  let entries = [];
+  try {
+    for await (const entry of cur.handle.values()) entries.push(entry);
+  } catch (e) {
+    if (seq !== browserRenderSeq) return;
+    listEl.innerHTML = '';
+    const err = document.createElement('div');
+    err.className = 'file-browser-empty';
+    err.textContent = 'Could not read this folder. Try choosing it again.';
+    listEl.appendChild(err);
+    return;
+  }
+  if (seq !== browserRenderSeq) return;
+  const dirs = entries.filter(e => e.kind === 'directory').sort((a, b) => sortBrowserNames(a.name, b.name));
+  const files = entries.filter(e => e.kind === 'file' && /\.pseudo$/i.test(e.name)).sort((a, b) => sortBrowserNames(a.name, b.name));
+  const basePath = stack.map(item => item.name).join('/');
+  const items = [];
+  dirs.forEach(entry => {
+    items.push({
+      kind: 'folder',
+      name: entry.name,
+      onOpen: () => { fsaStack.push({ name: entry.name, handle: entry }); renderBrowser(); }
+    });
+  });
+  files.forEach(entry => {
+    items.push({
+      kind: 'file',
+      name: entry.name,
+      onOpen: () => {
+        openBrowserFile(entry.name, () => entry.getFile(), basePath + '/' + entry.name);
+      }
+    });
+  });
+  renderBrowserItems(items);
+}
+
+function renderVirtualBrowser() {
+  ++browserRenderSeq;
+  const node = virtualCurrent;
+  if (!node) return;
+  const chain = [];
+  let cur = node;
+  while (cur) { chain.unshift(cur); cur = cur.parent; }
+  renderBrowserBreadcrumb(chain.map((nd, idx) => ({
+    label: nd.name,
+    onclick: idx < chain.length - 1 ? () => { virtualCurrent = nd; renderBrowser(); } : null
+  })));
+  const dirs = Array.from(node.dirs.values()).sort((a, b) => sortBrowserNames(a.name, b.name));
+  const files = node.files.slice().sort((a, b) => sortBrowserNames(a.name, b.name));
+  const items = [];
+  dirs.forEach(dir => {
+    items.push({ kind: 'folder', name: dir.name, onOpen: () => { virtualCurrent = dir; renderBrowser(); } });
+  });
+  files.forEach(f => {
+    items.push({
+      kind: 'file',
+      name: f.name,
+      title: f.path || f.name,
+      onOpen: () => openBrowserFile(f.name, () => f.file, f.path || f.name)
+    });
+  });
+  renderBrowserItems(items);
+}
+
+function handleSingleFileInput(fileList) {
+  const file = fileList && fileList[0];
+  if (!file) return;
+  if (!/\.pseudo$/i.test(file.name)) {
+    showToast('Only .pseudo files can be opened', 'warning');
+    return;
+  }
+  openBrowserFile(file.name, () => file, file.name);
+}
+
+function openBrowserFile(name, getFile, path) {
+  Promise.resolve()
+    .then(getFile)
+    .then(file => {
+      if (!file) throw new Error('File not available');
+      if (typeof file.text === 'function') return file.text();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => resolve(String(ev.target.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(file);
+      });
+    })
+    .then(text => {
+      closeOpenModal();
+      openPseudoFromDisk(name, text, path);
+    })
+    .catch(() => {
+      showToast('Could not open ' + name, 'error');
+    });
+}
+
+function openPseudoFromDisk(name, content, path) {
+  const existing = path ? tabs.find(t => t.path && t.path === path) : null;
+  if (existing) {
+    activeTabId = existing.id;
+    renderTabs();
+    renderFileTree();
+    updateEditor();
+    showToast('Switched to ' + name, 'success');
+    return;
+  }
+  addNewTab(name, content, path);
+  showToast('Opened ' + name, 'success');
 }
 
 function saveFile() {
