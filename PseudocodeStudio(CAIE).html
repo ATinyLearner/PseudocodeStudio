@@ -35,6 +35,8 @@
   --selection: rgba(88,166,255,0.22);
   --selection-focused: rgba(88,166,255,0.30);
   --highlight-line: rgba(255,123,114,0.16);
+  --debug-line: rgba(210,153,34,0.24);
+  --breakpoint-line: rgba(248,81,73,0.10);
   --input-bg: #111a26;
   --preview-fg: #8fb7e8;
   --overlay-bg: rgba(0,0,0,0.7);
@@ -79,6 +81,8 @@ html[data-theme="light"] {
   --selection: rgba(9,105,218,0.18);
   --selection-focused: rgba(9,105,218,0.28);
   --highlight-line: rgba(207,34,46,0.10);
+  --debug-line: rgba(154,103,0,0.20);
+  --breakpoint-line: rgba(207,34,46,0.08);
   --input-bg: #eef3f8;
   --preview-fg: #2c5d8f;
   --overlay-bg: rgba(31,35,40,0.35);
@@ -240,6 +244,8 @@ header {
 .btn.danger:hover { background: var(--btn-danger-hover); border-color: var(--btn-danger-hover); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+.btn.debug { border-color: var(--accent); color: var(--accent); }
+.btn.debug:hover:not(:disabled) { background: var(--accent-dim); border-color: var(--accent); }
 .theme-icon-moon { display: none; }
 html[data-theme="light"] .theme-icon-sun { display: none; }
 html[data-theme="light"] .theme-icon-moon { display: inline; }
@@ -360,6 +366,15 @@ aside.sidebar {
   height: 100%; display: inline-flex; align-items: center; justify-content: center;
 }
 
+.debug-bar { display: none; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.35rem 0.85rem; background: var(--accent-dim); border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
+.debug-bar.active { display: flex; }
+.debug-info { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--fg); }
+.debug-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); flex-shrink: 0; box-shadow: 0 0 0 3px var(--error-tint); }
+.debug-hint { color: var(--fg-muted); font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 0.68rem; white-space: nowrap; }
+.debug-actions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+.debug-actions .btn { padding: 0.3rem 0.65rem; font-size: 0.74rem; }
+@media (max-width: 900px) { .debug-hint { display: none; } }
+
 .editor-wrapper { flex: 1; position: relative; overflow: hidden; background: var(--bg); min-height: 0; }
 #editor { display: none; }
 
@@ -401,6 +416,9 @@ aside.sidebar {
 .cm-s-caie .cm-atom { color: var(--constant); }
 .cm-s-caie .cm-punctuation { color: var(--punctuation); }
 .cm-s-caie .highlight-line { background: var(--highlight-line); }
+.cm-s-caie .debug-breakpoint { background: var(--breakpoint-line); }
+.cm-s-caie .debug-line { background: var(--debug-line); }
+.CodeMirror-code > div.debug-breakpoint-ln .CodeMirror-linenumber { color: var(--error); font-weight: 700; box-shadow: inset 3px 0 0 var(--error); background: var(--breakpoint-line); }
 
 /* Autocomplete hint popup */
 .cm-caie-hint {
@@ -474,6 +492,18 @@ aside.sidebar {
 .error-item .loc { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--error); margin-bottom: 0.2rem; }
 .error-item .msg { font-size: 0.78rem; color: var(--fg); }
 .error-item .snippet { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--fg-muted); margin-top: 0.3rem; background: var(--bg-elevated); padding: 0.3rem; border-radius: 3px; white-space: pre-wrap; }
+
+/* Debug variables */
+.variables-scope { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); margin: 0.55rem 0 0.25rem; }
+.variables-scope:first-child { margin-top: 0; }
+.variables-header, .variables-row { display: grid; grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1.4fr); gap: 0.5rem; align-items: baseline; }
+.variables-header { padding: 0.25rem 0.45rem; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); border-bottom: 1px solid var(--border); margin-bottom: 0.35rem; }
+.variables-row { padding: 0.32rem 0.45rem; margin-bottom: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
+.var-name { color: var(--identifier); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.var-name.is-constant { color: var(--constant); }
+.var-type { color: var(--type); font-size: 0.62rem; white-space: nowrap; }
+.var-value { color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.variables-empty { color: var(--fg-muted); font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 0.76rem; padding: 0.75rem 0.25rem; text-align: center; }
 
 .console-input-line { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1rem; border-top: 1px solid var(--accent); background: var(--input-bg); flex-shrink: 0; }
 .console-input-line label { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: var(--console-font-size, 13px); white-space: nowrap; font-weight: 700; }
@@ -572,6 +602,7 @@ aside.sidebar {
     <button class="btn" onclick="openFile()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> Open</button>
     <button class="btn" onclick="saveFile()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> Save</button>
     <button class="btn primary" onclick="runCode()" id="runBtn" title="Run (Ctrl+Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Run</button>
+    <button class="btn debug" onclick="startDebugging()" id="debugBtn" title="Debug: pause before the first statement and use breakpoints"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="6" width="8" height="14" rx="4"></rect><path d="M8 10H4M20 10h-4M8 15H3M21 15h-5M9 6 8 3M15 6l1-3"></path></svg> Debug</button>
     <button class="btn danger" onclick="stopExecution()" id="stopBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="16"></rect></svg> Stop</button>
   </div>
 </header>
@@ -653,6 +684,18 @@ aside.sidebar {
         <button class="btn" onclick="toggleFullscreen()" title="Fullscreen (F11)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg></button>
       </div>
     </div>
+    <div class="debug-bar" id="debugBar">
+      <div class="debug-info">
+        <span class="debug-dot"></span>
+        <span id="debugStatusText">Debugging</span>
+        <span class="debug-hint">Click line numbers to toggle breakpoints</span>
+      </div>
+      <div class="debug-actions">
+        <button class="btn" id="prevBtn" onclick="debugPrev()" title="Step back to the previous executed statement" disabled>Prev</button>
+        <button class="btn" id="continueBtn" onclick="debugContinue()" title="Continue to the next breakpoint" disabled>Continue</button>
+        <button class="btn" id="stepBtn" onclick="debugStep()" title="Execute one statement" disabled>Step</button>
+      </div>
+    </div>
     <div class="editor-wrapper">
       <textarea id="editor" spellcheck="false" placeholder="Write your pseudocode here..."></textarea>
     </div>
@@ -675,6 +718,7 @@ aside.sidebar {
     <div class="output-tabs">
       <button class="output-tab active" data-pane="console" onclick="switchOutputPane('console')">Console</button>
       <button class="output-tab" data-pane="trace" onclick="switchOutputPane('trace')">Trace</button>
+      <button class="output-tab" data-pane="variables" onclick="switchOutputPane('variables')" title="Variables in scope while debugging">Vars</button>
       <button class="output-tab" data-pane="ast" onclick="switchOutputPane('ast')">AST</button>
       <button class="output-tab" data-pane="errors" onclick="switchOutputPane('errors')">Errors</button>
     </div>
@@ -696,6 +740,10 @@ aside.sidebar {
       </div>
       <div class="output-pane" id="pane-trace">
         <table class="trace-table" id="traceTable"><thead><tr><th>Line</th><th>Statement</th><th>Info</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="output-pane" id="pane-variables">
+        <div class="variables-header" id="variablesHeader" style="display:none"><span>Name</span><span>Type</span><span>Value</span></div>
+        <div id="variablesList"><div class="variables-empty">Start debugging to inspect variables.</div></div>
       </div>
       <div class="output-pane" id="pane-ast">
         <pre class="ast-viewer" id="astViewer"></pre>
@@ -738,38 +786,7 @@ aside.sidebar {
   </div>
 </div>
 
-<!-- Open Program Modal -->
-<div class="modal-overlay" id="openModalOverlay" onclick="if(event.target===this) closeOpenModal()">
-  <div class="modal open-modal" onclick="event.stopPropagation()">
-    <h2>Open Program</h2>
-    <div class="file-browser">
-      <div class="file-browser-toolbar">
-        <button class="btn" type="button" id="chooseFolderBtn" onclick="chooseFolder()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-          Choose Folder…
-        </button>
-        <button class="btn" type="button" id="openSingleFileBtn" onclick="document.getElementById('singleFileInput').click()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-          Open File…
-        </button>
-        <div class="file-browser-path" id="browserPath" aria-label="Current folder">No folder selected</div>
-      </div>
-      <div class="file-browser-list" id="browserList" role="list"></div>
-    </div>
-    <div class="file-browser-note">Only <code>.pseudo</code> files can be opened from the folder browser.</div>
-    <input type="file" id="folderInput" class="file-input-hidden" webkitdirectory directory multiple onchange="handleFolderInput(this.files); this.value='';">
-    <input type="file" id="singleFileInput" class="file-input-hidden" accept=".pseudo" onchange="handleSingleFileInput(this.files); this.value='';">
-    <button class="link-btn" type="button" id="pasteToggleBtn" onclick="togglePasteSection()">Paste pseudocode instead</button>
-    <div class="form-group" id="pasteSection" style="display:none; margin-top:0.75rem;">
-      <label>Paste pseudocode (you can also drag a .pseudo or .txt file onto the page)</label>
-      <textarea id="openTextarea" rows="6" placeholder="Paste your pseudocode here..."></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn" onclick="closeOpenModal()">Cancel</button>
-      <button class="btn primary" type="button" id="loadPasteBtn" style="display:none;" onclick="loadFromTextarea()">Load</button>
-    </div>
-  </div>
-</div>
+<input type="file" id="singleFileInput" class="file-input-hidden" accept=".pseudo" onchange="handleSingleFileInput(this.files); this.value='';">
 
 <div class="toast-container" id="toastContainer"></div>
 
@@ -1670,6 +1687,19 @@ class Interpreter {
     this.stepLimit = 500000;
     this.steps = 0;
     this.halted = false;
+    this.debugEnabled = false;
+    this.breakpoints = new Set();
+    this.stepping = false;
+    this.paused = false;
+    this.resumeResolver = null;
+    this.onDebugPause = null;
+    this.debugSeq = 0;
+    this.replaying = false;
+    this.replayTarget = 0;
+    this.inputLog = [];
+    this.inputLogPos = 0;
+    this.randLog = [];
+    this.randPos = 0;
     this.waitingForInput = false;
     this.inputResolver = null;
     this.inputTarget = null;
@@ -1687,7 +1717,17 @@ class Interpreter {
       this.globals.defineType(t, { kind: 'builtin', name: t }));
     this.globals.define('LENGTH', { kind: 'builtin', func: (s) => String(s).length });
     this.globals.define('INT', { kind: 'builtin', func: (n) => Math.trunc(Number(n)) });
-    this.globals.define('RAND', { kind: 'builtin', func: (n) => Math.random() * Number(n) });
+    this.globals.define('RAND', { kind: 'builtin', func: (n) => {
+      let r;
+      if (this.replaying) {
+        if (this.randPos < this.randLog.length) r = this.randLog[this.randPos++];
+        else { r = Math.random(); this.randLog.push(r); this.randPos = this.randLog.length; }
+      } else {
+        r = Math.random();
+        this.randLog.push(r);
+      }
+      return r * Number(n);
+    } });
     this.globals.define('RIGHT', { kind: 'builtin', func: (s, n) => String(s).slice(-Math.max(0, Math.trunc(Number(n)))) });
     this.globals.define('MID', { kind: 'builtin', func: (s, x, y) => {
       const start = Math.trunc(Number(x)) - 1;
@@ -1777,7 +1817,19 @@ class Interpreter {
       case 'Literal': return this.literalValue(node);
       case 'UnaryOp': { const v = this.evaluateSync(node.operand);
         return node.operator === '-' ? -Number(v) : node.operator === 'NOT' ? !this.toBoolean(v) : Number(v); }
-      case 'BinaryOp': return this.applyBinary(node.operator, this.evaluateSync(node.left), this.evaluateSync(node.right));
+      case 'BinaryOp': {
+        if (node.operator === 'AND') {
+          const l = this.evaluateSync(node.left);
+          if (!this.toBoolean(l)) return false;
+          return this.toBoolean(this.evaluateSync(node.right));
+        }
+        if (node.operator === 'OR') {
+          const l = this.evaluateSync(node.left);
+          if (this.toBoolean(l)) return true;
+          return this.toBoolean(this.evaluateSync(node.right));
+        }
+        return this.applyBinary(node.operator, this.evaluateSync(node.left), this.evaluateSync(node.right));
+      }
       case 'Variable': return this.globals.get(node.name);
     }
     return undefined;
@@ -1849,6 +1901,10 @@ class Interpreter {
       return;
     }
     this.addTrace(node);
+    if (this.debugEnabled) {
+      await this.debugCheck(node);
+      if (this.halted) return;
+    }
 
     switch (node.type) {
       case 'VarDecl':
@@ -2106,6 +2162,18 @@ class Interpreter {
       case 'Super':
         return this.currentEnv.get('this');
       case 'BinaryOp': {
+        if (node.operator === 'AND') {
+          const left = await this.evaluate(node.left);
+          if (!this.toBoolean(left)) return false;
+          const right = await this.evaluate(node.right);
+          return this.toBoolean(right);
+        }
+        if (node.operator === 'OR') {
+          const left = await this.evaluate(node.left);
+          if (this.toBoolean(left)) return true;
+          const right = await this.evaluate(node.right);
+          return this.toBoolean(right);
+        }
         const left = await this.evaluate(node.left);
         const right = await this.evaluate(node.right);
         return this.applyBinary(node.operator, left, right);
@@ -2524,13 +2592,22 @@ class Interpreter {
   }
 
   async handleInput(target) {
+    const typeSpec = this.getTargetType(target);
+    if (this.replaying) {
+      let rawValue = '';
+      if (this.inputLogPos < this.inputLog.length) rawValue = this.inputLog[this.inputLogPos++];
+      const converted = this.convertInput(rawValue, typeSpec);
+      this.emit({ type: 'input', values: rawValue });
+      await this.assign(target, converted);
+      return;
+    }
     this.waitingForInput = true;
     this.inputTarget = target;
     if (this.onInputRequest) this.onInputRequest(target);
     return new Promise(resolve => {
       this.inputResolver = async (rawValue) => {
         this.waitingForInput = false;
-        const typeSpec = this.getTargetType(target);
+        this.inputLog.push(rawValue);
         const converted = this.convertInput(rawValue, typeSpec);
         this.emit({ type: 'input', values: rawValue });
         await this.assign(target, converted);
@@ -2550,12 +2627,100 @@ class Interpreter {
 
   stop() {
     this.halted = true;
+    if (this.resumeResolver) {
+      const resume = this.resumeResolver;
+      this.resumeResolver = null;
+      this.paused = false;
+      resume();
+    }
     if (this.inputResolver) {
       const r = this.inputResolver;
       this.inputResolver = null;
       this.inputTarget = null;
       r('');
     }
+  }
+
+  debugCheck(node) {
+    if (this.halted || !node) return Promise.resolve();
+    this.debugSeq = (this.debugSeq || 0) + 1;
+    if (this.replaying) {
+      if (this.debugSeq < this.replayTarget) return Promise.resolve();
+      if (this.debugSeq === this.replayTarget) {
+        this.replaying = false;
+        this.replayTarget = 0;
+        if (this.inputLog) this.inputLog.length = this.inputLogPos;
+        if (this.randLog) this.randLog.length = this.randPos;
+        this.stepping = false;
+      } else {
+        return Promise.resolve();
+      }
+    } else {
+      const hitBreakpoint = this.breakpoints && this.breakpoints.has(node.line);
+      if (!this.stepping && !hitBreakpoint) return Promise.resolve();
+    }
+    this.stepping = false;
+    this.paused = true;
+    return new Promise(resolve => {
+      this.resumeResolver = () => {
+        this.paused = false;
+        this.resumeResolver = null;
+        resolve();
+      };
+      if (this.onDebugPause) this.onDebugPause(this.captureDebugState(node));
+    });
+  }
+
+  captureDebugState(node) {
+    const seen = new Set();
+    const variables = [];
+    let env = this.currentEnv;
+    while (env) {
+      for (const [key, binding] of env.variables) {
+        if (seen.has(key) || !binding) continue;
+        if (!['variable', 'constant', 'ref', 'fieldref'].includes(binding.kind)) continue;
+        seen.add(key);
+        let rawValue;
+        if (binding.kind === 'ref') {
+          if (binding.target && binding.target.type === 'Variable' && binding.env) rawValue = binding.env.get(binding.target.name);
+          else rawValue = binding.value;
+        } else if (binding.kind === 'fieldref') {
+          rawValue = binding.obj ? binding.obj[binding.field] : undefined;
+        } else {
+          rawValue = binding.value;
+        }
+        let typeLabel = this.describeType(binding.type);
+        if (!typeLabel) typeLabel = this.inferTypeLabel(rawValue);
+        variables.push({
+          name: key,
+          kind: binding.kind === 'constant' ? 'constant' : 'variable',
+          type: typeLabel,
+          value: this.formatValue(rawValue),
+          scope: env === this.globals ? 'global' : 'local'
+        });
+      }
+      env = env.parent;
+    }
+    return { line: node.line || 0, type: node.type, seq: this.debugSeq, variables };
+  }
+
+  describeType(typeSpec) {
+    if (!typeSpec) return '';
+    if (typeof typeSpec === 'string') return typeSpec;
+    switch (typeSpec.type) {
+      case 'ARRAY': return 'ARRAY OF ' + (this.describeType(typeSpec.elementType) || 'ANY');
+      case 'USER': return typeSpec.name || 'TYPE';
+      default: return typeSpec.type || '';
+    }
+  }
+
+  inferTypeLabel(v) {
+    if (v === undefined || v === null) return '';
+    if (typeof v === 'boolean') return 'BOOLEAN';
+    if (typeof v === 'number') return Number.isInteger(v) ? 'INTEGER' : 'REAL';
+    if (typeof v === 'string') return 'STRING';
+    if (v.__array) return 'ARRAY';
+    return '';
   }
 
   addTrace(node) {
@@ -2784,6 +2949,12 @@ let executionMode = 'click';
 let liveTimer = null;
 let currentSyllabus = '9618';
 let lastOutput = [];
+let debugSession = false;
+let debugPaused = false;
+let debugHighlightIdx = null;
+let debugPauseShown = false;
+let debugSeq = 0;
+const renderedBreakpointLines = new Set();
 
 const EDITOR_FONTS = {
   jetbrains: { label: 'JetBrains Mono', stack: "'JetBrains Mono', 'Hack', ui-monospace, monospace" },
@@ -3374,6 +3545,7 @@ function init() {
       }
     }
     updateStatus();
+    renderBreakpoints();
     if (executionMode === 'live') scheduleLiveRun();
   });
   cm.on('inputRead', (editor, change) => {
@@ -3394,6 +3566,7 @@ function init() {
     }
   });
   cm.on('scroll', () => { if (hintState) hideHint(); });
+  cm.on('gutterClick', (editor, line) => { toggleBreakpoint(line); });
   cm.on('cursorActivity', () => {
     updateStatus();
     if (hintState) updateHint(false);
@@ -3408,6 +3581,7 @@ function init() {
   renderFileTree();
   renderSnippets();
   renderReference();
+  renderBreakpoints();
   updateStatus();
   syncSidebarToggle();
   applyEditorStyle(false);
@@ -3440,7 +3614,7 @@ function setupEventListeners() {
     else if (e.key === 'Escape') {
       if (hintState) { e.preventDefault(); hideHint(); return; }
       if (e.defaultPrevented) return;
-      closeModal(); closeOpenModal();
+      closeModal();
       if (isFullscreen) toggleFullscreen();
     }
   });
@@ -3504,6 +3678,7 @@ function updateEditor() {
   cm.setValue(tab.content);
   cm.clearHistory();
   suppressChange = false;
+  renderBreakpoints();
   updateStatus();
   cm.focus();
 }
@@ -3547,52 +3722,9 @@ function newFile() {
   updateEditor();
 }
 
-let browserMode = 'none'; // 'none' | 'fsa' | 'virtual'
-let fsaRootHandle = null;
-let fsaStack = []; // [{ name, handle }]
-let virtualRoot = null;
-let virtualCurrent = null; // { name, dirs: Map, files: [], parent }
-let browserRenderSeq = 0;
-
-const FS_DB_NAME = 'pseudocode-studio-fs';
-const FS_STORE_NAME = 'handles';
-const FOLDER_INPUT_ID = 'folderInput';
-
 function openFile() {
-  document.getElementById('openModalOverlay').classList.add('open');
-  initOpenBrowser();
-}
-
-let browserPickerBusy = false;
-
-function closeOpenModal() {
-  const overlay = document.getElementById('openModalOverlay');
-  if (overlay) overlay.classList.remove('open');
-  const ta = document.getElementById('openTextarea');
-  if (ta) ta.value = '';
-  togglePasteSection(false);
-}
-
-function togglePasteSection(force) {
-  const section = document.getElementById('pasteSection');
-  const btn = document.getElementById('loadPasteBtn');
-  const toggle = document.getElementById('pasteToggleBtn');
-  if (!section || !btn) return;
-  const show = typeof force === 'boolean' ? force : section.style.display === 'none';
-  section.style.display = show ? '' : 'none';
-  btn.style.display = show ? '' : 'none';
-  if (toggle) toggle.textContent = show ? 'Hide paste box' : 'Paste pseudocode instead';
-  if (show) {
-    const ta = document.getElementById('openTextarea');
-    if (ta) ta.focus();
-  }
-}
-
-function loadFromTextarea() {
-  const content = document.getElementById('openTextarea').value;
-  closeOpenModal();
-  addNewTab('Pasted.pseudo', content);
-  showToast('Loaded pasted pseudocode', 'success');
+  const input = document.getElementById('singleFileInput');
+  if (input) input.click();
 }
 
 function addNewTab(name, content, path = null) {
@@ -3606,302 +3738,6 @@ function addNewTab(name, content, path = null) {
   updateEditor();
 }
 
-// ----- Folder browser: IndexedDB handle persistence (File System Access API) -----
-
-function openFsDb() {
-  return new Promise((resolve, reject) => {
-    try {
-      if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
-      const req = indexedDB.open(FS_DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(FS_STORE_NAME)) db.createObjectStore(FS_STORE_NAME);
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    } catch (e) { reject(e); }
-  });
-}
-
-async function rememberDirHandle(handle) {
-  try {
-    const db = await openFsDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(FS_STORE_NAME, 'readwrite');
-      tx.objectStore(FS_STORE_NAME).put(handle, 'lastDir');
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  } catch (e) { /* handle cannot be stored (e.g. file:// restrictions) */ }
-}
-
-async function restoreDirHandle() {
-  try {
-    const db = await openFsDb();
-    const handle = await new Promise((resolve, reject) => {
-      const tx = db.transaction(FS_STORE_NAME, 'readonly');
-      const rq = tx.objectStore(FS_STORE_NAME).get('lastDir');
-      rq.onsuccess = () => resolve(rq.result);
-      rq.onerror = () => reject(rq.error);
-    });
-    db.close();
-    return handle || null;
-  } catch (e) { return null; }
-}
-
-async function ensureDirPermission(handle) {
-  if (!handle || typeof handle.queryPermission !== 'function') return false;
-  const opts = { mode: 'read' };
-  try {
-    if ((await handle.queryPermission(opts)) === 'granted') return true;
-    if (typeof handle.requestPermission === 'function' && (await handle.requestPermission(opts)) === 'granted') return true;
-  } catch (e) { /* ignore */ }
-  return false;
-}
-
-async function initOpenBrowser() {
-  if (browserMode === 'fsa' && fsaStack.length) { renderBrowser(); return; }
-  if (browserMode === 'virtual' && virtualCurrent) { renderBrowser(); return; }
-  if (browserPickerBusy) return;
-  if (typeof window.showDirectoryPicker === 'function') {
-    browserPickerBusy = true;
-    renderBrowser();
-    try {
-      const last = await restoreDirHandle();
-      if (last && await ensureDirPermission(last)) {
-        fsaRootHandle = last;
-        fsaStack = [{ name: last.name || 'Folder', handle: last }];
-        browserMode = 'fsa';
-        browserPickerBusy = false;
-        renderBrowser();
-        return;
-      }
-      browserPickerBusy = false;
-      chooseFolder();
-      return;
-    } catch (e) {
-      browserPickerBusy = false;
-    }
-    renderBrowser();
-    return;
-  }
-  renderBrowser();
-  const input = document.getElementById(FOLDER_INPUT_ID);
-  if (input) input.click();
-}
-
-async function chooseFolder() {
-  if (typeof window.showDirectoryPicker === 'function') {
-    try {
-      const handle = await window.showDirectoryPicker({ id: 'pseudocode-studio' });
-      browserPickerBusy = false;
-      fsaRootHandle = handle;
-      fsaStack = [{ name: handle.name || 'Folder', handle }];
-      browserMode = 'fsa';
-      virtualRoot = null;
-      virtualCurrent = null;
-      rememberDirHandle(handle);
-      renderBrowser();
-      return;
-    } catch (e) {
-      browserPickerBusy = false;
-      if (e && e.name === 'AbortError') return;
-      // Fall through to the <input webkitdirectory> picker
-    }
-  }
-  browserPickerBusy = false;
-  const input = document.getElementById(FOLDER_INPUT_ID);
-  if (input) input.click();
-}
-
-function handleFolderInput(fileList) {
-  const files = Array.from(fileList || []);
-  if (!files.length) return;
-  const rootNode = { name: '', dirs: new Map(), files: [], parent: null };
-  let rootName = '';
-  for (const file of files) {
-    const rel = file.webkitRelativePath || file.name;
-    const parts = rel.split('/').filter(Boolean);
-    if (!parts.length) continue;
-    if (!rootName) rootName = parts.length > 1 ? parts[0] : 'Folder';
-    if (parts.length === 1) {
-      if (/\.pseudo$/i.test(parts[0])) rootNode.files.push({ name: parts[0], file, path: parts[0] });
-      continue;
-    }
-    let node = rootNode;
-    for (let i = 1; i < parts.length - 1; i++) {
-      const dirName = parts[i];
-      if (!node.dirs.has(dirName)) {
-        node.dirs.set(dirName, { name: dirName, dirs: new Map(), files: [], parent: node });
-      }
-      node = node.dirs.get(dirName);
-    }
-    const fileName = parts[parts.length - 1];
-    if (/\.pseudo$/i.test(fileName)) {
-      node.files.push({ name: fileName, file, path: parts.join('/') });
-    }
-  }
-  rootNode.name = rootName || 'Folder';
-  virtualRoot = rootNode;
-  virtualCurrent = rootNode;
-  browserMode = 'virtual';
-  fsaRootHandle = null;
-  fsaStack = [];
-  renderBrowser();
-}
-
-function renderBrowser() {
-  const listEl = document.getElementById('browserList');
-  const pathEl = document.getElementById('browserPath');
-  if (!listEl || !pathEl) return;
-  if (browserMode === 'fsa' && fsaStack.length) { renderFsaBrowser(); return; }
-  if (browserMode === 'virtual' && virtualCurrent) { renderVirtualBrowser(); return; }
-  browserRenderSeq++;
-  pathEl.textContent = 'No folder selected';
-  listEl.innerHTML = '';
-  const empty = document.createElement('div');
-  empty.className = 'file-browser-empty';
-  empty.textContent = 'No folder selected. Click Choose Folder… to browse for .pseudo files, or Open File… to open a single .pseudo file.';
-  listEl.appendChild(empty);
-}
-
-function renderBrowserBreadcrumb(segments) {
-  const pathEl = document.getElementById('browserPath');
-  if (!pathEl) return;
-  pathEl.innerHTML = '';
-  segments.forEach((seg, idx) => {
-    if (idx) {
-      const sep = document.createElement('span');
-      sep.className = 'browser-sep';
-      sep.textContent = '›';
-      sep.setAttribute('aria-hidden', 'true');
-      pathEl.appendChild(sep);
-    }
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'browser-crumb';
-    btn.textContent = seg.label;
-    btn.title = seg.label;
-    if (seg.onclick) btn.addEventListener('click', seg.onclick);
-    else btn.disabled = true;
-    pathEl.appendChild(btn);
-  });
-}
-
-function renderBrowserItems(items) {
-  const listEl = document.getElementById('browserList');
-  if (!listEl) return;
-  listEl.innerHTML = '';
-  if (!items.length) {
-    const empty = document.createElement('div');
-    empty.className = 'file-browser-empty';
-    empty.textContent = 'No .pseudo files in this folder.';
-    listEl.appendChild(empty);
-    return;
-  }
-  const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
-  const fileIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
-  items.forEach(item => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'browser-item ' + (item.kind === 'folder' ? 'folder' : 'file');
-    btn.setAttribute('role', 'listitem');
-    btn.title = item.title || item.name;
-    btn.innerHTML = item.kind === 'folder' ? folderIcon : fileIcon;
-    const nameSpan = document.createElement('span');
-    nameSpan.className = 'browser-name';
-    nameSpan.textContent = item.name;
-    btn.appendChild(nameSpan);
-    btn.addEventListener('click', item.onOpen);
-    listEl.appendChild(btn);
-  });
-}
-
-function sortBrowserNames(a, b) {
-  return a.localeCompare(b, undefined, { sensitivity: 'base' });
-}
-
-async function renderFsaBrowser() {
-  const seq = ++browserRenderSeq;
-  const listEl = document.getElementById('browserList');
-  if (!listEl) return;
-  const stack = fsaStack.slice();
-  renderBrowserBreadcrumb(stack.map((item, idx) => ({
-    label: item.name,
-    onclick: idx < stack.length - 1 ? () => { fsaStack.length = idx + 1; renderBrowser(); } : null
-  })));
-  listEl.innerHTML = '';
-  const loading = document.createElement('div');
-  loading.className = 'file-browser-empty';
-  loading.textContent = 'Loading…';
-  listEl.appendChild(loading);
-  const cur = fsaStack[fsaStack.length - 1];
-  if (!cur) { renderBrowser(); return; }
-  let entries = [];
-  try {
-    for await (const entry of cur.handle.values()) entries.push(entry);
-  } catch (e) {
-    if (seq !== browserRenderSeq) return;
-    listEl.innerHTML = '';
-    const err = document.createElement('div');
-    err.className = 'file-browser-empty';
-    err.textContent = 'Could not read this folder. Try choosing it again.';
-    listEl.appendChild(err);
-    return;
-  }
-  if (seq !== browserRenderSeq) return;
-  const dirs = entries.filter(e => e.kind === 'directory').sort((a, b) => sortBrowserNames(a.name, b.name));
-  const files = entries.filter(e => e.kind === 'file' && /\.pseudo$/i.test(e.name)).sort((a, b) => sortBrowserNames(a.name, b.name));
-  const basePath = stack.map(item => item.name).join('/');
-  const items = [];
-  dirs.forEach(entry => {
-    items.push({
-      kind: 'folder',
-      name: entry.name,
-      onOpen: () => { fsaStack.push({ name: entry.name, handle: entry }); renderBrowser(); }
-    });
-  });
-  files.forEach(entry => {
-    items.push({
-      kind: 'file',
-      name: entry.name,
-      onOpen: () => {
-        openBrowserFile(entry.name, () => entry.getFile(), basePath + '/' + entry.name);
-      }
-    });
-  });
-  renderBrowserItems(items);
-}
-
-function renderVirtualBrowser() {
-  ++browserRenderSeq;
-  const node = virtualCurrent;
-  if (!node) return;
-  const chain = [];
-  let cur = node;
-  while (cur) { chain.unshift(cur); cur = cur.parent; }
-  renderBrowserBreadcrumb(chain.map((nd, idx) => ({
-    label: nd.name,
-    onclick: idx < chain.length - 1 ? () => { virtualCurrent = nd; renderBrowser(); } : null
-  })));
-  const dirs = Array.from(node.dirs.values()).sort((a, b) => sortBrowserNames(a.name, b.name));
-  const files = node.files.slice().sort((a, b) => sortBrowserNames(a.name, b.name));
-  const items = [];
-  dirs.forEach(dir => {
-    items.push({ kind: 'folder', name: dir.name, onOpen: () => { virtualCurrent = dir; renderBrowser(); } });
-  });
-  files.forEach(f => {
-    items.push({
-      kind: 'file',
-      name: f.name,
-      title: f.path || f.name,
-      onOpen: () => openBrowserFile(f.name, () => f.file, f.path || f.name)
-    });
-  });
-  renderBrowserItems(items);
-}
-
 function handleSingleFileInput(fileList) {
   const file = fileList && fileList[0];
   if (!file) return;
@@ -3909,10 +3745,10 @@ function handleSingleFileInput(fileList) {
     showToast('Only .pseudo files can be opened', 'warning');
     return;
   }
-  openBrowserFile(file.name, () => file, file.name);
+  openFileFromDisk(file.name, () => file, file.name);
 }
 
-function openBrowserFile(name, getFile, path) {
+function openFileFromDisk(name, getFile, path) {
   Promise.resolve()
     .then(getFile)
     .then(file => {
@@ -3926,7 +3762,6 @@ function openBrowserFile(name, getFile, path) {
       });
     })
     .then(text => {
-      closeOpenModal();
       openPseudoFromDisk(name, text, path);
     })
     .catch(() => {
@@ -3935,7 +3770,7 @@ function openBrowserFile(name, getFile, path) {
 }
 
 function openPseudoFromDisk(name, content, path) {
-  const existing = path ? tabs.find(t => t.path && t.path === path) : null;
+  const existing = path ? tabs.find(t => t.path && t.path === path && t.content === content) : null;
   if (existing) {
     activeTabId = existing.id;
     renderTabs();
@@ -4057,13 +3892,196 @@ function submitConsoleInput() {
   }
 }
 
-async function runCode() {
+function getTabBreakpoints(tab) {
+  if (!tab) return new Set();
+  if (!tab.breakpoints) tab.breakpoints = new Set();
+  return tab.breakpoints;
+}
+
+function renderBreakpoints() {
+  if (!cm) return;
+  for (const idx of renderedBreakpointLines) {
+    cm.removeLineClass(idx, 'background', 'debug-breakpoint');
+    cm.removeLineClass(idx, 'lineNumber', 'debug-breakpoint-ln');
+  }
+  renderedBreakpointLines.clear();
+  const tab = getActiveTab();
+  if (!tab) return;
+  const breakpoints = getTabBreakpoints(tab);
+  const lineCount = cm.lineCount();
+  for (const lineNo of breakpoints) {
+    const idx = lineNo - 1;
+    if (idx >= 0 && idx < lineCount) {
+      cm.addLineClass(idx, 'background', 'debug-breakpoint');
+      cm.addLineClass(idx, 'lineNumber', 'debug-breakpoint-ln');
+      renderedBreakpointLines.add(idx);
+    }
+  }
+}
+
+function toggleBreakpoint(lineIdx) {
+  if (!cm) return;
+  const tab = getActiveTab();
+  if (!tab) return;
+  const lineNo = lineIdx + 1;
+  const breakpoints = getTabBreakpoints(tab);
+  if (breakpoints.has(lineNo)) {
+    breakpoints.delete(lineNo);
+    showToast('Breakpoint removed (line ' + lineNo + ')', 'warning');
+  } else {
+    breakpoints.add(lineNo);
+    showToast('Breakpoint set (line ' + lineNo + ')', 'success');
+  }
+  renderBreakpoints();
+}
+
+function clearDebugHighlight() {
+  if (cm && debugHighlightIdx !== null) cm.removeLineClass(debugHighlightIdx, 'background', 'debug-line');
+  debugHighlightIdx = null;
+}
+
+function highlightDebugLine(line) {
+  clearDebugHighlight();
+  if (!cm || !line) return;
+  const idx = Math.max(0, Math.min(cm.lineCount() - 1, line - 1));
+  cm.addLineClass(idx, 'background', 'debug-line');
+  debugHighlightIdx = idx;
+  cm.scrollIntoView({ line: idx, ch: 0 }, 120);
+}
+
+function resetVariablesPane() {
+  const list = document.getElementById('variablesList');
+  const header = document.getElementById('variablesHeader');
+  if (header) header.style.display = 'none';
+  if (list) list.innerHTML = '<div class="variables-empty">Start debugging to inspect variables.</div>';
+}
+
+function renderVariables(variables) {
+  const list = document.getElementById('variablesList');
+  const header = document.getElementById('variablesHeader');
+  if (!list) return;
+  list.innerHTML = '';
+  if (!variables || variables.length === 0) {
+    if (header) header.style.display = 'none';
+    const empty = document.createElement('div');
+    empty.className = 'variables-empty';
+    empty.textContent = 'No variables in scope yet.';
+    list.appendChild(empty);
+    return;
+  }
+  if (header) header.style.display = 'grid';
+  let lastScope = null;
+  const frag = document.createDocumentFragment();
+  for (const v of variables) {
+    if (v.scope !== lastScope) {
+      const scope = document.createElement('div');
+      scope.className = 'variables-scope';
+      scope.textContent = v.scope === 'local' ? 'Local variables' : 'Global variables';
+      frag.appendChild(scope);
+      lastScope = v.scope;
+    }
+    const row = document.createElement('div');
+    row.className = 'variables-row';
+    const name = document.createElement('span');
+    name.className = 'var-name' + (v.kind === 'constant' ? ' is-constant' : '');
+    name.textContent = v.name;
+    const type = document.createElement('span');
+    type.className = 'var-type';
+    type.textContent = v.type || '—';
+    const value = document.createElement('span');
+    value.className = 'var-value';
+    value.textContent = v.value;
+    row.append(name, type, value);
+    frag.appendChild(row);
+  }
+  list.appendChild(frag);
+}
+
+function exitDebugUI() {
+  debugSession = false;
+  debugPaused = false;
+  debugPauseShown = false;
+  debugSeq = 0;
+  clearDebugHighlight();
+  if (cm) cm.setOption('readOnly', false);
+  const bar = document.getElementById('debugBar');
+  if (bar) bar.classList.remove('active');
+  const prev = document.getElementById('prevBtn');
+  if (prev) prev.disabled = true;
+  const cont = document.getElementById('continueBtn');
+  if (cont) cont.disabled = true;
+  const step = document.getElementById('stepBtn');
+  if (step) step.disabled = true;
+  resetVariablesPane();
+}
+
+function startDebugging() {
+  if (executionPromise) return;
+  runCode(true);
+}
+
+function resumeDebug(step) {
+  if (!debugSession || !interpreter || !interpreter.paused) return;
+  debugPaused = false;
+  clearDebugHighlight();
+  const prevBtnEl = document.getElementById('prevBtn');
+  if (prevBtnEl) prevBtnEl.disabled = true;
+  const cont = document.getElementById('continueBtn');
+  if (cont) cont.disabled = true;
+  const stepBtnEl = document.getElementById('stepBtn');
+  if (stepBtnEl) stepBtnEl.disabled = true;
+  const statusEl = document.getElementById('debugStatusText');
+  if (statusEl) statusEl.textContent = step ? 'Stepping…' : 'Running…';
+  statusDot.className = 'status-dot warn';
+  statusText.textContent = step ? 'Stepping...' : 'Running...';
+  interpreter.stepping = step;
+  const resume = interpreter.resumeResolver;
+  if (resume) resume();
+}
+
+function debugContinue() { resumeDebug(false); }
+function debugStep() { resumeDebug(true); }
+
+function debugPrev() {
+  if (!debugSession || !interpreter || !interpreter.paused) return;
+  if (debugSeq <= 1) return;
+  rewindDebugTo(debugSeq - 1);
+}
+
+function rewindDebugTo(targetSeq) {
+  if (!debugSession || !interpreter) return;
+  const old = interpreter;
+  const inputLog = old.inputLog || [];
+  const randLog = old.randLog || [];
+  old.onDebugPause = null;
+  old.onOutput = null;
+  old.onInputRequest = null;
+  old.stop();
+  executionPromise = null;
+  runCounter++;
+  const prevBtnEl = document.getElementById('prevBtn');
+  if (prevBtnEl) prevBtnEl.disabled = true;
+  const cont = document.getElementById('continueBtn');
+  if (cont) cont.disabled = true;
+  const stepBtnEl = document.getElementById('stepBtn');
+  if (stepBtnEl) stepBtnEl.disabled = true;
+  const statusEl = document.getElementById('debugStatusText');
+  if (statusEl) statusEl.textContent = 'Rewinding to step ' + targetSeq + '…';
+  statusDot.className = 'status-dot warn';
+  statusText.textContent = 'Rewinding…';
+  runCode(true, { targetSeq, inputLog, randLog });
+}
+
+async function runCode(debugMode = false, replayCtx = null) {
+  debugMode = debugMode === true;
   if (executionPromise) return;
   const myRun = ++runCounter;
+  exitDebugUI();
   runBtn.disabled = true;
   stopBtn.disabled = false;
+  debugBtn.disabled = true;
   statusDot.className = 'status-dot warn';
-  statusText.textContent = 'Running...';
+  statusText.textContent = debugMode ? 'Starting debugger...' : 'Running...';
   clearOutput();
   clearTrace();
   clearAST();
@@ -4077,6 +4095,7 @@ async function runCode() {
   if (errors.length > 0) {
     renderErrors(errors);
     runBtn.disabled = false;
+    debugBtn.disabled = false;
     stopBtn.disabled = true;
     statusDot.className = 'status-dot err';
     statusText.textContent = `Syntax error (${errors.length})`;
@@ -4084,14 +4103,70 @@ async function runCode() {
   }
 
   interpreter = new Interpreter(ast, currentSyllabus);
-  interpreter.onOutput = entry => { if (myRun === runCounter) appendConsoleEntry(entry); };
-  interpreter.onInputRequest = () => { if (myRun === runCounter) requestConsoleInput(); };
+  const interp = interpreter;
+  interp.onOutput = entry => {
+    if (myRun !== runCounter) return;
+    if (interp.replaying) return;
+    appendConsoleEntry(entry);
+  };
+  interp.onInputRequest = () => { if (myRun === runCounter) requestConsoleInput(); };
+  if (debugMode) {
+    debugSession = true;
+    debugPaused = false;
+    debugPauseShown = false;
+    debugSeq = 0;
+    interp.debugEnabled = true;
+    if (replayCtx) {
+      interp.replaying = true;
+      interp.replayTarget = replayCtx.targetSeq;
+      interp.inputLog = replayCtx.inputLog;
+      interp.randLog = replayCtx.randLog;
+      interp.breakpoints = new Set();
+      interp.stepping = false;
+    } else {
+      interp.breakpoints = getTabBreakpoints(getActiveTab());
+      interp.stepping = true;
+    }
+    const bar = document.getElementById('debugBar');
+    if (bar) bar.classList.add('active');
+    const statusEl = document.getElementById('debugStatusText');
+    if (statusEl) statusEl.textContent = replayCtx ? 'Rewinding…' : 'Debugging…';
+    const prevBtnEl = document.getElementById('prevBtn');
+    if (prevBtnEl) prevBtnEl.disabled = true;
+    const cont = document.getElementById('continueBtn');
+    if (cont) cont.disabled = true;
+    const stepBtnEl = document.getElementById('stepBtn');
+    if (stepBtnEl) stepBtnEl.disabled = true;
+    if (cm) cm.setOption('readOnly', true);
+    interp.onDebugPause = snapshot => {
+      if (myRun !== runCounter) return;
+      debugPaused = true;
+      debugSeq = snapshot.seq || 0;
+      interp.breakpoints = getTabBreakpoints(getActiveTab());
+      const pauseStatus = document.getElementById('debugStatusText');
+      if (pauseStatus) pauseStatus.textContent = 'Paused at line ' + snapshot.line;
+      highlightDebugLine(snapshot.line);
+      renderVariables(snapshot.variables);
+      renderOutput(interp.output);
+      if (!debugPauseShown) { switchOutputPane('variables'); debugPauseShown = true; }
+      const prevBtn = document.getElementById('prevBtn');
+      if (prevBtn) prevBtn.disabled = debugSeq <= 1;
+      const contBtn = document.getElementById('continueBtn');
+      if (contBtn) contBtn.disabled = false;
+      const stepButton = document.getElementById('stepBtn');
+      if (stepButton) stepButton.disabled = false;
+      statusDot.className = 'status-dot warn';
+      statusText.textContent = 'Paused (line ' + snapshot.line + ')';
+    };
+  }
 
-  executionPromise = interpreter.run().then(result => {
+  executionPromise = interp.run().then(result => {
     if (myRun !== runCounter) return;
     executionPromise = null;
+    exitDebugUI();
     runBtn.disabled = false;
     stopBtn.disabled = true;
+    debugBtn.disabled = false;
     consoleInputLine.style.display = 'none';
     if (result.errors.length > 0) {
       for (const e of result.errors) appendConsoleEntry({ type: 'error', values: `Runtime error (line ${e.line}): ${e.message}` });
@@ -4108,8 +4183,10 @@ async function runCode() {
   }).catch(err => {
     if (myRun !== runCounter) return;
     executionPromise = null;
+    exitDebugUI();
     runBtn.disabled = false;
     stopBtn.disabled = true;
+    debugBtn.disabled = false;
     consoleInputLine.style.display = 'none';
     appendConsoleEntry({ type: 'error', values: 'Execution failed: ' + err.message });
     statusDot.className = 'status-dot err';
@@ -4121,8 +4198,10 @@ function stopExecution() {
   runCounter++;
   if (interpreter) interpreter.stop();
   executionPromise = null;
+  exitDebugUI();
   runBtn.disabled = false;
   stopBtn.disabled = true;
+  debugBtn.disabled = false;
   consoleInputLine.style.display = 'none';
   statusDot.className = 'status-dot ok';
   statusText.textContent = 'Stopped';
